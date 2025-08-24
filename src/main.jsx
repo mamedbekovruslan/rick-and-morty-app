@@ -3,10 +3,15 @@ import ReactDOM from "react-dom/client";
 import App from "./App";
 import "./index.css";
 import { CssBaseline } from "@mui/material";
+import { registerSW } from "./registerSW";
 
-ReactDOM.createRoot(document.getElementById("root")).render(
+const root = ReactDOM.createRoot(document.getElementById("root"));
+
+root.render(
   <React.StrictMode>
     <CssBaseline />
     <App />
   </React.StrictMode>
 );
+
+registerSW();

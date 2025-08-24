@@ -1,4 +1,4 @@
-import { lazy, Suspense } from "react";
+import { lazy, Suspense, useState, useEffect } from "react";
 import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
 import { AuthProvider } from "./context/AuthContext";
 import NavBar from "./components/NavBar";
@@ -6,7 +6,7 @@ import HomePage from "./pages/HomePage";
 import NotFoundPage from "./pages/NotFoundPage";
 import PrivateRoute from "./components/PrivateRoute";
 import ErrorBoundary from "./components/ErrorBoundary";
-import { LinearProgress, Box } from "@mui/material";
+import { LinearProgress, Box, Alert } from "@mui/material";
 
 const CharactersPage = lazy(() => import("./pages/CharactersPage"));
 const CharacterDetail = lazy(() => import("./pages/CharacterDetails"));
@@ -26,10 +26,30 @@ function Loading() {
 }
 
 export default function App() {
+  const [isOnline, setIsOnline] = useState(navigator.onLine);
+
+  useEffect(() => {
+    const handleOnline = () => setIsOnline(true);
+    const handleOffline = () => setIsOnline(false);
+
+    window.addEventListener("online", handleOnline);
+    window.addEventListener("offline", handleOffline);
+
+    return () => {
+      window.removeEventListener("online", handleOnline);
+      window.removeEventListener("offline", handleOffline);
+    };
+  }, []);
+
   return (
     <AuthProvider>
       <Router>
         <NavBar />
+        {!isOnline && (
+          <Alert severity="warning" sx={{ mb: 2 }}>
+            Вы в офлайн-режиме. Некоторые функции могут быть недоступны.
+          </Alert>
+        )}
         <ErrorBoundary>
           <Suspense fallback={<Loading />}>
             <Routes>
